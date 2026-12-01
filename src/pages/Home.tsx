@@ -1,3 +1,5 @@
+import AccountPanel from '../components/AccountPanel.tsx'
+
 export default function Home() {
   return (
     <>
@@ -6,13 +8,7 @@ export default function Home() {
         4 film favorit, 4 album favorit, diary film, dan musik yang kamu putar. Bagikan lewat satu
         link di bio.
       </p>
-      <button
-        type="button"
-        disabled
-        className="mt-6 w-full rounded-lg bg-amber-400 px-4 py-3 font-semibold text-stone-950 disabled:opacity-50"
-      >
-        Masuk (segera hadir)
-      </button>
+      <AccountPanel />
     </>
   )
 }

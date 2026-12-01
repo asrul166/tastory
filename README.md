@@ -13,3 +13,22 @@ npm run lint
 npm run build    # hasil di dist/
 npm run preview  # coba hasil build
 ```
+
+## Supabase
+
+1. Salin `.env.example` ke `.env.local` dan isi. Isi dua variabel yang sama di Vercel, lalu deploy ulang.
+2. Jalankan isi `supabase/migrations/20261201000000_init.sql` di SQL Editor Supabase (sekali saja).
+3. Aktifkan provider Google di Authentication.
+
+Tes RLS (`npm run test:rls`) butuh "Allow anonymous sign-ins" aktif sementara di Authentication.
+Sebelum tes, isi satu film agar bagian diary ikut diuji:
+
+```sql
+insert into films (tmdb_id, title) values (1, 'Tes') on conflict do nothing;
+```
+
+Matikan lagi sesudahnya, lalu hapus user tes lewat SQL Editor:
+
+```sql
+delete from auth.users where is_anonymous;
+```
