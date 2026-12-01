@@ -19,6 +19,8 @@ npm run preview  # coba hasil build
 1. Salin `.env.example` ke `.env.local` dan isi. Isi dua variabel yang sama di Vercel, lalu deploy ulang.
 2. Jalankan isi `supabase/migrations/20261201000000_init.sql` di SQL Editor Supabase (sekali saja).
 3. Aktifkan provider Google di Authentication.
+4. Isi secret `TMDB_TOKEN` (API Read Access Token dari TMDB) di Edge Functions, lalu deploy
+   `supabase/functions/tmdb-search/index.ts` sebagai fungsi bernama `tmdb-search`.
 
 Tes RLS (`npm run test:rls`) butuh "Allow anonymous sign-ins" aktif sementara di Authentication.
 Sebelum tes, isi satu film agar bagian diary ikut diuji:

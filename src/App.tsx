@@ -31,6 +31,7 @@ export default function App() {
         <Link to="/tentang" className="underline">
           Tentang
         </Link>
+        <p className="mt-2">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
       </footer>
     </div>
   )

@@ -4,14 +4,19 @@ import { useAccount } from '../lib/useAccount.ts'
 import LoginButton from './LoginButton.tsx'
 import UsernameForm from './UsernameForm.tsx'
 
-export default function AccountPanel() {
+export default function AccountPanel({ onProfileSaved }: { onProfileSaved?: () => void }) {
   const { account, reload } = useAccount()
 
   if (account.status === 'loading') return <p className="mt-6 text-stone-400">Memuat…</p>
   if (account.status === 'guest') return <LoginButton />
 
   const logout = (
-    <button type="button" onClick={() => supabase?.auth.signOut()} className="mt-6 block underline">
+    // scope local: keluar di sini tidak mematikan sesi di perangkat atau situs lain.
+    <button
+      type="button"
+      onClick={() => supabase?.auth.signOut({ scope: 'local' })}
+      className="mt-6 block underline"
+    >
       Keluar
     </button>
   )
@@ -35,9 +40,13 @@ export default function AccountPanel() {
           <Link to={`/@${account.username}`} className="font-semibold underline">
             @{account.username}
           </Link>
+          {' · '}
+          <Link to="/tambah" className="underline">
+            Tambah film
+          </Link>
         </p>
       ) : (
-        <UsernameForm userId={account.userId} onSaved={reload} />
+        <UsernameForm userId={account.userId} onSaved={onProfileSaved ?? reload} />
       )}
       {logout}
     </>
