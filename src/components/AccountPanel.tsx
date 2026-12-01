@@ -44,6 +44,10 @@ export default function AccountPanel({ onProfileSaved }: { onProfileSaved?: () =
           <Link to="/tambah" className="underline">
             Tambah film
           </Link>
+          {' · '}
+          <Link to="/edit" className="underline">
+            Atur favorit
+          </Link>
         </p>
       ) : (
         <UsernameForm userId={account.userId} onSaved={onProfileSaved ?? reload} />

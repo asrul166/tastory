@@ -21,6 +21,8 @@ npm run preview  # coba hasil build
 3. Aktifkan provider Google di Authentication.
 4. Isi secret `TMDB_TOKEN` (API Read Access Token dari TMDB) di Edge Functions, lalu deploy
    `supabase/functions/tmdb-search/index.ts` sebagai fungsi bernama `tmdb-search`.
+5. Isi secret `LASTFM_API_KEY` (API key dari Last.fm), lalu deploy
+   `supabase/functions/lastfm/index.ts` sebagai fungsi bernama `lastfm`.
 
 Tes RLS (`npm run test:rls`) butuh "Allow anonymous sign-ins" aktif sementara di Authentication.
 Sebelum tes, isi satu film agar bagian diary ikut diuji:

@@ -1,11 +1,22 @@
 import AccountPanel from '../components/AccountPanel.tsx'
+import Favorites from '../components/Favorites.tsx'
+import { useAccount } from '../lib/useAccount.ts'
 
 export default function Edit() {
+  const { account } = useAccount()
+
   return (
     <>
       <h1 className="text-2xl font-bold">Atur profil</h1>
-      <p className="mt-2 text-stone-400">Pengaturan favorit dan tema belum tersedia.</p>
-      <AccountPanel />
+      {account.status === 'user' && account.username ? (
+        <>
+          <Favorites userId={account.userId} kind="film" />
+          <Favorites userId={account.userId} kind="album" />
+        </>
+      ) : (
+        // Belum login atau belum punya username. Muat ulang setelah username tersimpan.
+        <AccountPanel onProfileSaved={() => window.location.reload()} />
+      )}
     </>
   )
 }
