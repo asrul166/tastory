@@ -1,5 +1,6 @@
 import AccountPanel from '../components/AccountPanel.tsx'
 import Favorites from '../components/Favorites.tsx'
+import LastfmSettings from '../components/LastfmSettings.tsx'
 import { useAccount } from '../lib/useAccount.ts'
 
 export default function Edit() {
@@ -12,6 +13,7 @@ export default function Edit() {
         <>
           <Favorites userId={account.userId} kind="film" />
           <Favorites userId={account.userId} kind="album" />
+          <LastfmSettings userId={account.userId} handle={account.username} />
         </>
       ) : (
         // Belum login atau belum punya username. Muat ulang setelah username tersimpan.

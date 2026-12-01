@@ -5,6 +5,8 @@ type Props<T> = {
   // Nama Edge Function dan nama daftar di jawabannya.
   fn: string
   field: string
+  // Isi tambahan untuk badan permintaan.
+  extra?: Record<string, string>
   label: string
   emptyText: string
   itemKey: (item: T) => string | number
@@ -24,7 +26,7 @@ export default function SearchBox<T>(props: Props<T>) {
     setSearching(true)
     setError('')
     const { data, error } = await supabase.functions.invoke<Record<string, T[]>>(props.fn, {
-      body: { query },
+      body: { ...props.extra, query },
     })
     setSearching(false)
     setItems(data?.[props.field])

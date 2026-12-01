@@ -8,6 +8,7 @@ export default function AlbumSearch({ onSelect }: { onSelect: (album: Album) => 
     <SearchBox<Album>
       fn="lastfm"
       field="albums"
+      extra={{ method: 'album.search' }}
       label="Judul album"
       emptyText="Album tidak ditemukan."
       itemKey={(album) => album.url}

@@ -46,7 +46,7 @@ export default function AccountPanel({ onProfileSaved }: { onProfileSaved?: () =
           </Link>
           {' · '}
           <Link to="/edit" className="underline">
-            Atur favorit
+            Atur profil
           </Link>
         </p>
       ) : (
