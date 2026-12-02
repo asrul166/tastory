@@ -6,9 +6,8 @@ export type Album = { url: string; title: string; artist: string; image_url: str
 export default function AlbumSearch({ onSelect }: { onSelect: (album: Album) => void }) {
   return (
     <SearchBox<Album>
-      fn="lastfm"
+      fn="album-search"
       field="albums"
-      extra={{ method: 'album.search' }}
       label="Judul album"
       emptyText="Album tidak ditemukan."
       itemKey={(album) => album.url}

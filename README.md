@@ -23,8 +23,11 @@ npm run preview  # coba hasil build
    `supabase/functions/tmdb-search/index.ts` sebagai fungsi bernama `tmdb-search`.
 5. Isi secret `LASTFM_API_KEY` (API key dari Last.fm), lalu deploy
    `supabase/functions/lastfm/index.ts` sebagai fungsi bernama `lastfm`. Matikan "Verify JWT"
-   untuk fungsi ini: blok musik harus tampil bagi pengunjung tanpa login. Pencarian album tetap
-   dicek loginnya di dalam fungsi.
+   untuk fungsi ini: blok musik harus tampil bagi pengunjung tanpa login.
+   Sejak 1 Desember 2026 Last.fm hanya melayani API key milik akun Pro. Tanpa itu blok musik
+   tersembunyi bagi pengunjung, dan pemilik profil melihat penjelasannya.
+6. Deploy `supabase/functions/album-search/index.ts` sebagai fungsi bernama `album-search`
+   (pencarian album lewat Deezer, tanpa secret). Login dicek di dalam fungsi.
 
 Tes RLS (`npm run test:rls`) butuh "Allow anonymous sign-ins" aktif sementara di Authentication.
 Sebelum tes, isi satu film agar bagian diary ikut diuji:

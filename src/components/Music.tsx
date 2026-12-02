@@ -20,8 +20,9 @@ const count = new Intl.NumberFormat('id-ID')
 type Props = { handle: string; owner: boolean }
 
 // Pengunjung tidak bisa memperbaiki akun Last.fm orang lain, jadi bloknya disembunyikan.
+// Begitu juga saat Last.fm menolak Tastory sama sekali: pesan untuk pemilik saja.
 const unavailable = (error?: LastfmError) =>
-  error === 'none' || error === 'not_found' || error === 'private'
+  error === 'none' || error === 'not_found' || error === 'private' || error === 'unavailable'
 
 const message = (error: LastfmError, owner: boolean) =>
   owner ? errorText[error] : 'Musik sedang tidak bisa dimuat.'
@@ -71,7 +72,14 @@ export function Recent({ handle, owner }: Props) {
           )}
         </p>
         {!result && <p className="text-card-muted">Memuat…</p>}
-        {result?.error && <p className="text-sm text-card-muted">{message(result.error, owner)}</p>}
+        {result?.error && (
+          <p className="text-sm text-card-muted">
+            {/* Penjelasan lengkapnya ada di blok "Paling sering diputar". */}
+            {result.error === 'unavailable'
+              ? 'Nonaktif sementara: Last.fm membatasi API-nya.'
+              : message(result.error, owner)}
+          </p>
+        )}
         {result?.data?.tracks.length === 0 && (
           <p className="text-sm text-card-muted">Belum ada lagu yang diputar.</p>
         )}
@@ -199,9 +207,22 @@ export function TopCharts({ handle, owner }: Props) {
 
   if (!owner && unavailable(artists?.error) && unavailable(tracks?.error)) return null
 
+  const heading = (
+    <h2 className="font-display text-xl font-bold tracking-tight">Paling sering diputar</h2>
+  )
+
+  // Last.fm menolak semua permintaan: satu pesan cukup, tanpa pilihan rentang waktu.
+  if (artists?.error === 'unavailable' && tracks?.error === 'unavailable')
+    return (
+      <section className="min-w-0 flex-[1_1_18rem] space-y-4">
+        {heading}
+        <p className="text-muted">{errorText.unavailable}</p>
+      </section>
+    )
+
   return (
     <section className="min-w-0 flex-[1_1_18rem] space-y-4">
-      <h2 className="font-display text-xl font-bold tracking-tight">Paling sering diputar</h2>
+      {heading}
       <div role="group" aria-label="Rentang waktu" className="grid grid-cols-3 gap-1 rounded-full bg-track p-1">
         {periods.map(([value, text]) => (
           <button

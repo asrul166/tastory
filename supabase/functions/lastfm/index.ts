@@ -1,4 +1,5 @@
-// Data Last.fm: cari album, lagu terakhir diputar, artis dan lagu teratas.
+// Data Last.fm: lagu terakhir diputar, artis dan lagu teratas.
+// Pencarian album pindah ke fungsi album-search (Deezer).
 // Secret yang dibutuhkan: LASTFM_API_KEY.
 // "Verify JWT" harus MATI: pengunjung tanpa login juga memanggil fungsi ini.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -79,8 +80,13 @@ async function lastfm(
   let status = 200
   let body: unknown
   // 6: user tidak ada. 17: pemilik menyembunyikan lagu yang diputar.
+  // 33: sejak 1 Desember 2026 pemilik API key harus berlangganan Last.fm Pro.
   if (data?.error === 6 && params.user) [status, body] = [404, { error: 'not_found' }]
   else if (data?.error === 17) [status, body] = [403, { error: 'private' }]
+  else if (data?.error === 33) {
+    console.error('Last.fm', response?.status, data.error, data.message)
+    ;[status, body] = [503, { error: 'unavailable' }]
+  }
   else {
     body = response?.ok && data && !data.error ? pick(data) : null
     if (!body) {
@@ -92,7 +98,9 @@ async function lastfm(
 
   if (cache.size >= 500) cache.clear()
   // Kesalahan disimpan sebentar saja, supaya perbaikan di Last.fm cepat terlihat.
-  cache.set(key, { until: Date.now() + (status === 200 ? ttl : MINUTE), status, body })
+  // Penolakan Pro tidak akan berubah dalam semenit: jangan terus menagih Last.fm.
+  const wait = status === 200 ? ttl : status === 503 ? 10 * MINUTE : MINUTE
+  cache.set(key, { until: Date.now() + wait, status, body })
   return reply(status, body)
 }
 
@@ -105,27 +113,7 @@ Deno.serve(async (request) => {
   }
 
   const body = await request.json().catch(() => null)
-  // Tanpa method berarti album.search: frontend lama hanya mengirim query.
-  const method = body?.method ?? 'album.search'
-
-  if (method === 'album.search') {
-    // Hanya untuk user yang login.
-    if (!(await userId(request))) return reply(401, { error: 'auth' })
-    const query = typeof body?.query === 'string' ? body.query.trim().toLowerCase() : ''
-    if (query.length < 1 || query.length > 100) return reply(400, { error: 'query' })
-    return lastfm({ method, album: query, limit: '20' }, 60 * MINUTE, (data) => {
-      const matches = data.results?.albummatches?.album
-      if (!matches) return null
-      const albums = list(matches).map((album) => ({
-        url: album.url,
-        title: album.name,
-        artist: artistName(album.artist),
-        image_url: image(album),
-      }))
-      // Hasil bisa memuat album yang sama dua kali.
-      return { albums: [...new Map(albums.map((album) => [album.url, album])).values()] }
-    })
-  }
+  const method = body?.method
 
   const recent = method === 'user.getRecentTracks'
   const topArtists = method === 'user.getTopArtists'

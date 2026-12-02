@@ -41,7 +41,8 @@ export default function LastfmSettings({ userId, handle }: Props) {
     const check = username
       ? await callLastfm({ method: 'user.getRecentTracks', user: username })
       : undefined
-    if (check?.error) setError(errorText[check.error])
+    // Saat Last.fm menolak Tastory, akunnya tidak bisa dicek: simpan saja apa adanya.
+    if (check?.error && check.error !== 'unavailable') setError(errorText[check.error])
     else {
       const { error } = await supabase
         .from('profiles')

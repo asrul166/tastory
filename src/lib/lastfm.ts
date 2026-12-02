@@ -13,7 +13,8 @@ export type RecentTrack = {
 export type TopItem = { url: string; title: string; artist: string | null; plays: number }
 
 // 'none': profil ini tidak punya username Last.fm.
-export type LastfmError = 'none' | 'not_found' | 'private' | 'auth' | 'failed'
+// 'unavailable': Last.fm menolak API key Tastory (sejak 1 Desember 2026 butuh langganan Pro).
+export type LastfmError = 'none' | 'not_found' | 'private' | 'auth' | 'unavailable' | 'failed'
 
 export const errorText: Record<LastfmError, string> = {
   none: 'Username Last.fm belum diisi.',
@@ -21,6 +22,8 @@ export const errorText: Record<LastfmError, string> = {
   private:
     'Riwayat putar akun Last.fm ini disembunyikan. Matikan “Hide recent listening information” di pengaturan privasi Last.fm.',
   auth: 'Sesi loginmu berakhir. Buka beranda, klik Keluar, lalu masuk lagi.',
+  unavailable:
+    'Blok musik nonaktif sementara: sejak 1 Desember 2026 Last.fm membatasi API-nya untuk langganan Pro. Pengunjung tidak melihat blok ini sampai aktif lagi.',
   failed: 'Last.fm sedang tidak bisa dihubungi. Coba lagi nanti.',
 }
 

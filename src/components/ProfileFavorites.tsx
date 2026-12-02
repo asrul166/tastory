@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { safeImage } from '../lib/safeImage.ts'
+import { albumLink, albumSources, safeImage } from '../lib/safeImage.ts'
 import { supabase } from '../lib/supabase.ts'
 
 type Favorite = {
@@ -76,9 +76,14 @@ export default function ProfileFavorites({ userId, owner }: { userId: string; ow
               <Grid kind="album" items={albums} />
               <p className="mt-2 text-sm text-muted">
                 Data album dari{' '}
-                <a href="https://www.last.fm/" target="_blank" rel="noreferrer" className="underline">
-                  Last.fm
-                </a>
+                {albumSources(albums.map((album) => album.ref_id)).map((source, i) => (
+                  <Fragment key={source.name}>
+                    {i > 0 && ' dan '}
+                    <a href={source.href} target="_blank" rel="noreferrer" className="underline">
+                      {source.name}
+                    </a>
+                  </Fragment>
+                ))}
                 .
               </p>
             </>
@@ -155,12 +160,11 @@ function Grid({ kind, items }: { kind: Favorite['kind']; items: Favorite[] }) {
             <span className="line-clamp-1 text-xs text-muted">{item.subtitle}</span>
           </>
         )
-        // ref_id diisi client: hanya alamat Last.fm yang dijadikan tautan.
-        const link = kind === 'album' && item.ref_id.startsWith('https://www.last.fm/')
+        const link = kind === 'album' ? albumLink(item.ref_id) : null
         return (
           <li key={item.ref_id} className="min-w-0">
             {link ? (
-              <a href={item.ref_id} target="_blank" rel="noreferrer" className="block">
+              <a href={link} target="_blank" rel="noreferrer" className="block">
                 {card}
               </a>
             ) : (

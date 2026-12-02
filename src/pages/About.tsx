@@ -5,6 +5,10 @@ export default function About() {
       <p className="mt-2 text-stone-400">Data dan poster film berasal dari TMDB.</p>
       <p className="mt-2 text-stone-400">
         Data album berasal dari{' '}
+        <a href="https://www.deezer.com/" className="underline">
+          Deezer
+        </a>
+        . Lagu yang diputar, artis dan lagu teratas berasal dari{' '}
         <a href="https://www.last.fm/" className="underline">
           Last.fm
         </a>

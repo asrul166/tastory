@@ -42,7 +42,11 @@ export default function App() {
         <div className="space-y-2 border-t border-line pt-6 text-sm text-muted">
           <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
           <p>
-            Data musik dari{' '}
+            Data album dari{' '}
+            <a href="https://www.deezer.com/" target="_blank" rel="noreferrer" className="underline">
+              Deezer
+            </a>
+            . Data musik dari{' '}
             <a href="https://www.last.fm/" target="_blank" rel="noreferrer" className="underline">
               Last.fm
             </a>

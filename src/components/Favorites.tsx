@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { albumLink } from '../lib/safeImage.ts'
 import { supabase } from '../lib/supabase.ts'
 import { posterUrl } from '../lib/tmdb.ts'
 import AlbumSearch from './AlbumSearch.tsx'
@@ -7,7 +8,7 @@ import Poster from './Poster.tsx'
 
 type Kind = 'film' | 'album'
 type Favorite = {
-  ref_id: string // film: tmdb_id, album: alamat halaman Last.fm
+  ref_id: string // film: tmdb_id, album: alamat halaman Deezer (album lama: Last.fm)
   title: string
   subtitle: string | null
   image_url: string | null
@@ -95,9 +96,9 @@ export default function Favorites({ userId, kind }: { userId: string; kind: Kind
       <h2 className="text-xl font-semibold">{kind === 'film' ? 'Film' : 'Album'} favorit</h2>
       {kind === 'album' && (
         <p className="mt-1 text-sm text-stone-400">
-          Data album dari{' '}
-          <a href="https://www.last.fm/" target="_blank" rel="noreferrer" className="underline">
-            Last.fm
+          Pencarian album memakai data{' '}
+          <a href="https://www.deezer.com/" target="_blank" rel="noreferrer" className="underline">
+            Deezer
           </a>
           .
         </p>
@@ -112,7 +113,8 @@ export default function Favorites({ userId, kind }: { userId: string; kind: Kind
               <li key={item.ref_id} className="flex items-center gap-2">
                 <Poster src={item.image_url} square={kind === 'album'} />
                 <span className="min-w-0 flex-1">
-                  {kind === 'album' ? (
+                  {/* Film: ref_id berupa angka, jadi tidak pernah lolos albumLink. */}
+                  {albumLink(item.ref_id) ? (
                     <a href={item.ref_id} target="_blank" rel="noreferrer" className="underline">
                       {item.title}
                     </a>
