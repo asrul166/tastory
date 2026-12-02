@@ -27,7 +27,8 @@ npm run preview  # coba hasil build
    Sejak 1 Desember 2026 Last.fm hanya melayani API key milik akun Pro. Tanpa itu blok musik
    tersembunyi bagi pengunjung, dan pemilik profil melihat penjelasannya.
 6. Deploy `supabase/functions/album-search/index.ts` sebagai fungsi bernama `album-search`
-   (pencarian album lewat Deezer, tanpa secret). Login dicek di dalam fungsi.
+   (pencarian album lewat Deezer, tanpa secret). Biarkan "Verify JWT" menyala, sama seperti
+   `tmdb-search`: hanya user yang login yang boleh mencari.
 
 Tes RLS (`npm run test:rls`) butuh "Allow anonymous sign-ins" aktif sementara di Authentication.
 Sebelum tes, isi satu film agar bagian diary ikut diuji:
