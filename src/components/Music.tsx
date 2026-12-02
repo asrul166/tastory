@@ -1,6 +1,11 @@
 import { useState } from 'react'
-import { errorText, useLastfm, type RecentTrack, type TopItem } from '../lib/lastfm.ts'
-import Poster from './Poster.tsx'
+import {
+  errorText,
+  useLastfm,
+  type LastfmError,
+  type RecentTrack,
+  type TopItem,
+} from '../lib/lastfm.ts'
 
 const periods = [
   ['7day', '7 hari'],
@@ -9,105 +14,217 @@ const periods = [
 ]
 
 const time = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+const count = new Intl.NumberFormat('id-ID')
 
-function LastfmLink({ href, children }: { href: string; children: string }) {
+// handle = username Tastory. owner: pemilik profil melihat cara memperbaiki masalahnya.
+type Props = { handle: string; owner: boolean }
+
+// Pengunjung tidak bisa memperbaiki akun Last.fm orang lain, jadi bloknya disembunyikan.
+const unavailable = (error?: LastfmError) =>
+  error === 'none' || error === 'not_found' || error === 'private'
+
+const message = (error: LastfmError, owner: boolean) =>
+  owner ? errorText[error] : 'Musik sedang tidak bisa dimuat.'
+
+function Equalizer() {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="underline">
-      {children}
-    </a>
+    <span aria-hidden className="inline-flex h-3 items-end gap-0.5">
+      {[0, -0.3, -0.6].map((delay) => (
+        <span
+          key={delay}
+          className="eq h-3 w-[3px] rounded-sm bg-card-accent"
+          style={{ animationDelay: `${delay}s` }}
+        />
+      ))}
+    </span>
   )
 }
 
-function Recent({ handle }: { handle: string }) {
+// Kartu di bagian atas profil: lagu yang sedang atau terakhir diputar.
+export function Recent({ handle, owner }: Props) {
   const result = useLastfm<{ tracks: RecentTrack[] }>({ method: 'user.getRecentTracks', handle })
+  const track = result?.data?.tracks[0]
 
-  // Profil tanpa Last.fm: blok disembunyikan.
-  if (result?.error === 'none') return null
-  const tracks = result?.data?.tracks
+  if (!owner && (unavailable(result?.error) || result?.data?.tracks.length === 0)) return null
+
+  // Alamat gambar datang dari Edge Function, bukan dari isian pengguna.
+  const cover = track?.image_url
 
   return (
-    <section className="mt-8">
-      <h2 className="text-xl font-semibold">
-        {tracks?.[0]?.now_playing ? 'Sedang diputar' : 'Terakhir diputar'}
-      </h2>
-      {!result && <p className="mt-3 text-stone-400">Memuat…</p>}
-      {result?.error && <p className="mt-3 text-stone-400">{errorText[result.error]}</p>}
-      {tracks?.length === 0 && <p className="mt-3 text-stone-400">Belum ada lagu yang diputar.</p>}
-      <ul className="mt-3 space-y-2">
-        {tracks?.map((track, i) => (
-          <li key={i} className="flex items-center gap-3">
-            <Poster src={track.image_url} square />
-            <span className="min-w-0">
-              <LastfmLink href={track.url}>{track.title}</LastfmLink>{' '}
-              <span className="text-stone-400">{track.artist}</span>
-              <span className="block text-sm text-stone-500">
-                {track.now_playing
-                  ? 'Sekarang'
-                  : track.played_at && time.format(track.played_at * 1000)}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
+    <section
+      aria-label="Musik terakhir"
+      className="flex items-center gap-3.5 rounded-2xl bg-card p-3.5 text-card-ink"
+    >
+      {cover ? (
+        <img src={cover} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+      ) : (
+        <span aria-hidden className="size-14 shrink-0 rounded-lg bg-track" />
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-2 text-xs font-semibold tracking-wide text-card-accent uppercase">
+          {track?.now_playing ? (
+            <>
+              Sedang diputar <Equalizer />
+            </>
+          ) : (
+            'Terakhir diputar'
+          )}
+        </p>
+        {!result && <p className="text-card-muted">Memuat…</p>}
+        {result?.error && <p className="text-sm text-card-muted">{message(result.error, owner)}</p>}
+        {result?.data?.tracks.length === 0 && (
+          <p className="text-sm text-card-muted">Belum ada lagu yang diputar.</p>
+        )}
+        {track && (
+          <>
+            <p className="truncate font-semibold">{track.title}</p>
+            <p className="truncate text-sm text-card-muted">
+              {track.artist}
+              {!track.now_playing && track.played_at && ` · ${time.format(track.played_at * 1000)}`}
+            </p>
+          </>
+        )}
+      </div>
+      {track && (
+        <a
+          href={track.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Buka ${track.title} di Last.fm`}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-card-accent"
+        >
+          <svg
+            aria-hidden
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+          </svg>
+        </a>
+      )}
     </section>
   )
 }
 
-function Top(props: { handle: string; method: string; period: string; title: string }) {
-  const result = useLastfm<{ items: TopItem[] }>({
-    method: props.method,
-    handle: props.handle,
-    period: props.period,
-  })
-  const items = result?.data?.items
+type TopResult = ReturnType<typeof useLastfm<{ items: TopItem[] }>>
+
+const label = 'pb-1 text-xs font-semibold tracking-widest text-muted uppercase'
+const rank = 'font-display w-5 shrink-0 font-bold text-accent'
+
+function Status({ result, owner }: { result: TopResult; owner: boolean }) {
+  if (!result) return <p className="border-t border-line py-2.5 text-muted">Memuat…</p>
+  if (result.error)
+    return <p className="border-t border-line py-2.5 text-muted">{message(result.error, owner)}</p>
+  if (result.data.items.length === 0)
+    return <p className="border-t border-line py-2.5 text-muted">Belum ada data.</p>
+  return null
+}
+
+function Artists({ result, owner }: { result: TopResult; owner: boolean }) {
+  const items = result?.data?.items.slice(0, 5)
+  const top = items?.[0]?.plays || 1
 
   return (
-    <>
-      <h3 className="mt-4 font-semibold">{props.title}</h3>
-      {!result && <p className="mt-2 text-stone-400">Memuat…</p>}
-      {result?.error && <p className="mt-2 text-stone-400">{errorText[result.error]}</p>}
-      {items?.length === 0 && <p className="mt-2 text-stone-400">Belum ada data.</p>}
-      <ol className="mt-2 list-inside list-decimal space-y-1">
-        {items?.map((item) => (
-          <li key={item.url}>
-            <LastfmLink href={item.url}>{item.title}</LastfmLink>{' '}
-            <span className="text-stone-400">{item.artist}</span>
-            <span className="text-sm text-stone-500"> · {item.plays}×</span>
+    <div>
+      <h3 className={label}>Artis</h3>
+      <Status result={result} owner={owner} />
+      <ol>
+        {items?.map((item, i) => (
+          <li key={item.url} className="border-t border-line py-2.5">
+            <div className="flex items-baseline gap-3">
+              <span className={rank}>{i + 1}</span>
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="min-w-0 flex-1 truncate font-medium hover:underline"
+              >
+                {item.title}
+              </a>
+              <span className="shrink-0 text-sm text-muted">{count.format(item.plays)} putar</span>
+            </div>
+            <div aria-hidden className="mt-1.5 ml-8 h-1 rounded-sm bg-track">
+              <div
+                className="h-1 rounded-sm bg-accent"
+                style={{ width: `${Math.max(4, Math.round((item.plays / top) * 100))}%` }}
+              />
+            </div>
           </li>
         ))}
       </ol>
-    </>
+    </div>
   )
 }
 
-// Blok musik satu profil. handle = username Tastory.
-export default function Music({ handle }: { handle: string }) {
-  const [period, setPeriod] = useState('7day')
+function Tracks({ result, owner }: { result: TopResult; owner: boolean }) {
+  const items = result?.data?.items.slice(0, 5)
 
   return (
-    <>
-      <Recent handle={handle} />
-      <section className="mt-8">
-        <h2 className="text-xl font-semibold">Teratas</h2>
-        <div className="mt-3 flex gap-2">
-          {periods.map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={period === value}
-              onClick={() => setPeriod(value)}
-              className="rounded border border-stone-700 px-3 py-2 aria-pressed:border-amber-400 aria-pressed:text-amber-400"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <Top handle={handle} method="user.getTopArtists" period={period} title="Artis" />
-        <Top handle={handle} method="user.getTopTracks" period={period} title="Lagu" />
-        <p className="mt-4 text-sm text-stone-400">
-          Data musik dari <LastfmLink href="https://www.last.fm/">Last.fm</LastfmLink>.
-        </p>
-      </section>
-    </>
+    <div>
+      <h3 className={label}>Lagu</h3>
+      <Status result={result} owner={owner} />
+      <ol>
+        {items?.map((item, i) => (
+          <li key={item.url} className="flex items-center gap-3 border-t border-line py-2.5">
+            <span className={rank}>{i + 1}</span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="truncate font-medium hover:underline"
+              >
+                {item.title}
+              </a>
+              <span className="truncate text-sm text-muted">{item.artist}</span>
+            </span>
+            <span className="shrink-0 text-sm text-muted">{count.format(item.plays)} putar</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+export function TopCharts({ handle, owner }: Props) {
+  const [period, setPeriod] = useState('7day')
+  const artists = useLastfm<{ items: TopItem[] }>({ method: 'user.getTopArtists', handle, period })
+  const tracks = useLastfm<{ items: TopItem[] }>({ method: 'user.getTopTracks', handle, period })
+
+  if (!owner && unavailable(artists?.error) && unavailable(tracks?.error)) return null
+
+  return (
+    <section className="min-w-0 flex-[1_1_18rem] space-y-4">
+      <h2 className="font-display text-xl font-bold tracking-tight">Paling sering diputar</h2>
+      <div role="group" aria-label="Rentang waktu" className="grid grid-cols-3 gap-1 rounded-full bg-track p-1">
+        {periods.map(([value, text]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={period === value}
+            onClick={() => setPeriod(value)}
+            className="min-h-10 rounded-full text-sm font-semibold text-muted transition-colors aria-pressed:bg-ink aria-pressed:text-page motion-reduce:transition-none"
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+      <Artists result={artists} owner={owner} />
+      <Tracks result={tracks} owner={owner} />
+      <a
+        href="https://www.last.fm/"
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline"
+      >
+        Data musik dari Last.fm
+      </a>
+    </section>
   )
 }

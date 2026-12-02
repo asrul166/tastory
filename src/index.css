@@ -1,9 +1,181 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+
+/*
+ * Warna Tastory. Bagian atas halaman ("band") berbeda warna dari isi ("page").
+ * Tema profil hanya mengganti nilai token di bawah. Daftar temanya ada di config.ts.
+ */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+
+  --color-band: #092d8c;
+  --color-band-ink: #ffffff;
+  --color-band-muted: #c4d0f5;
+  --color-band-line: #6f87d6;
+  --color-band-field: #0b2470;
+  --color-band-danger: #ffc2d1;
+  --color-pop: #fb8fca;
+  --color-on-pop: #092d8c;
+
+  --color-page: #ffffff;
+  --color-ink: #092d8c;
+  --color-muted: #4a5fa8;
+  --color-line: #cbd5f5;
+  --color-field: #7f91cc;
+  --color-track: #eef2ff;
+  --color-accent: #c2185b;
+  --color-on-accent: #ffffff;
+  --color-danger: #b91c1c;
+  --color-success: #047857;
+
+  --color-card: #ffffff;
+  --color-card-ink: #092d8c;
+  --color-card-muted: #4a5fa8;
+  --color-card-accent: #c2185b;
+}
 
 :root {
+  color-scheme: light;
+
+  /* Komponen form lama memakai kelas stone/amber. Di sini kelas itu diarahkan ke token. */
+  --color-stone-950: var(--color-on-accent);
+  --color-stone-900: var(--color-track);
+  --color-stone-800: var(--color-line);
+  --color-stone-700: var(--color-field);
+  --color-stone-500: var(--color-muted);
+  --color-stone-400: var(--color-muted);
+  --color-stone-300: var(--color-ink);
+  --color-stone-100: var(--color-ink);
+  --color-amber-400: var(--color-accent);
+  --color-red-400: var(--color-danger);
+  --color-emerald-400: var(--color-success);
+}
+
+/* Isi di dalam band: kelas yang sama, warna band. */
+.on-band {
+  --color-stone-950: var(--color-on-pop);
+  --color-stone-900: var(--color-band-field);
+  --color-stone-800: var(--color-band-line);
+  --color-stone-700: var(--color-band-line);
+  --color-stone-500: var(--color-band-muted);
+  --color-stone-400: var(--color-band-muted);
+  --color-stone-300: var(--color-band-ink);
+  --color-stone-100: var(--color-band-ink);
+  --color-amber-400: var(--color-pop);
+  --color-red-400: var(--color-band-danger);
+  --color-emerald-400: var(--color-band-ink);
+}
+
+:root[data-theme='terang'] {
+  --color-band: #eef2ff;
+  --color-band-ink: #092d8c;
+  --color-band-muted: #4a5fa8;
+  --color-band-line: #5f74ba;
+  --color-band-field: #ffffff;
+  --color-band-danger: #b91c1c;
+  --color-pop: #c2185b;
+  --color-on-pop: #ffffff;
+}
+
+:root[data-theme='laut'] {
   color-scheme: dark;
+  --color-band: #0f2233;
+  --color-band-ink: #e8f2fa;
+  --color-band-muted: #9db8cc;
+  --color-band-line: #7a8fb0;
+  --color-band-field: #08121c;
+  --color-band-danger: #fca5a5;
+  --color-pop: #4dd2ff;
+  --color-on-pop: #04202e;
+  --color-page: #08121c;
+  --color-ink: #e8f2fa;
+  --color-muted: #8fa8bd;
+  --color-line: #1e3347;
+  --color-field: #4a6a88;
+  --color-track: #132536;
+  --color-accent: #4dd2ff;
+  --color-on-accent: #04202e;
+  --color-danger: #f87171;
+  --color-success: #34d399;
+  --color-card: #16304a;
+  --color-card-ink: #e8f2fa;
+  --color-card-muted: #9db8cc;
+  --color-card-accent: #4dd2ff;
+}
+
+:root[data-theme='anggur'] {
+  color-scheme: dark;
+  --color-band: #1e1233;
+  --color-band-ink: #f1eafb;
+  --color-band-muted: #bfb2d8;
+  --color-band-line: #8a76b0;
+  --color-band-field: #120b1f;
+  --color-band-danger: #fca5a5;
+  --color-pop: #ff5fa2;
+  --color-on-pop: #2a0616;
+  --color-page: #120b1f;
+  --color-ink: #f1eafb;
+  --color-muted: #a99bc4;
+  --color-line: #32234f;
+  --color-field: #6a5590;
+  --color-track: #22163a;
+  --color-accent: #ff5fa2;
+  --color-on-accent: #2a0616;
+  --color-danger: #fb7185;
+  --color-success: #34d399;
+  --color-card: #2a1b45;
+  --color-card-ink: #f1eafb;
+  --color-card-muted: #bfb2d8;
+  --color-card-accent: #ff5fa2;
+}
+
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 55rem;
+  padding-inline: 1.25rem;
 }
 
 body {
-  @apply bg-stone-950 text-stone-100 antialiased;
+  @apply bg-page font-sans text-ink antialiased;
+}
+
+a,
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq {
+  transform-origin: bottom;
+  animation: eq 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq {
+    animation: none;
+  }
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
 }

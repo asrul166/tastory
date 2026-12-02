@@ -1,7 +1,7 @@
-import { useEffect, useState, type SubmitEvent } from 'react'
+import { Fragment, useEffect, useState, type SubmitEvent } from 'react'
 import { callLastfm, errorText } from '../lib/lastfm.ts'
 import { supabase } from '../lib/supabase.ts'
-import Music from './Music.tsx'
+import { Recent, TopCharts } from './Music.tsx'
 
 type Props = { userId: string; handle: string }
 
@@ -85,7 +85,12 @@ export default function LastfmSettings({ userId, handle }: Props) {
         {error && <p className="mt-2 text-red-400">{error}</p>}
       </section>
       {/* key: muat ulang blok musik setelah username diganti. */}
-      {saved && <Music key={saved} handle={handle} />}
+      {saved && (
+        <Fragment key={saved}>
+          <Recent handle={handle} owner />
+          <TopCharts handle={handle} owner />
+        </Fragment>
+      )}
     </>
   )
 }
